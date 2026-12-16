@@ -1,6 +1,9 @@
 import { Check, MapPin, Users, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { content } from "@/content/site";
+
+export const revalidate = 60;
 
 const SPACES = [
   {
@@ -15,7 +18,7 @@ const SPACES = [
       "AV equipment available",
       "Free on-site parking",
     ],
-    img: "0043.jpg",
+    img: "privateRoomImage",
     accent: "#C8973A",
   },
   {
@@ -32,7 +35,7 @@ const SPACES = [
       "On-site parking",
       "Stunning architectural backdrop",
     ],
-    img: "0173.jpg",
+    img: "domeEventImage",
     accent: "#2A5480",
   },
 ];
@@ -46,7 +49,9 @@ const SERVICES = [
   { label: "Day-of Coordination", desc: "A dedicated point of contact to manage the event from setup to breakdown." },
 ];
 
-export default function CateringPage() {
+export default async function CateringPage() {
+  const settings = await content.getSettings();
+  const email = settings.contactEmail;
   return (
     <>
       {/* Header */}
@@ -74,7 +79,7 @@ export default function CateringPage() {
           <div key={space.name} className="grid md:grid-cols-2 border border-[#2E2820] overflow-hidden group">
             <div className="relative aspect-video md:aspect-auto min-h-64 overflow-hidden">
               <Image
-                src={`https://jbaratcolt.com/wp-content/uploads/2025/09/${space.img}`}
+                src={settings.images[space.img]}
                 alt={space.name}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-700"
@@ -115,7 +120,7 @@ export default function CateringPage() {
                 ))}
               </ul>
               <a
-                href="mailto:Kris@JBaratColt.com"
+                href={`mailto:${email}`}
                 className="inline-flex items-center gap-2 px-6 py-3 border text-xs tracking-[0.15em] uppercase transition-all hover:opacity-90"
                 style={{ borderColor: space.accent, color: space.accent }}
               >
@@ -174,10 +179,10 @@ export default function CateringPage() {
         </p>
         <div className="flex flex-wrap justify-center gap-4">
           <a
-            href="mailto:Kris@JBaratColt.com"
+            href={`mailto:${email}`}
             className="inline-flex items-center gap-2 px-8 py-4 bg-[#C8973A] text-[#0A0908] text-xs font-semibold tracking-[0.15em] uppercase hover:bg-[#E8B84B] transition-colors"
           >
-            Email Kris@JBaratColt.com
+            Email {email}
             <ArrowRight size={14} />
           </a>
           <Link

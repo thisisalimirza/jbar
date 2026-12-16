@@ -1,48 +1,26 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, MapPin, Clock, ChevronRight, Star } from "lucide-react";
+import { content, fmt } from "@/content/site";
 
-const UPCOMING_EVENTS = [
-  {
-    date: "Jun 5",
-    day: "Thursday",
-    title: "Dueling Pianos",
-    venue: "J Under the Dome",
-    time: "7:00 pm – 10:00 pm",
-    tickets: "https://buytickets.at/junderthedome/2183736",
-  },
-  {
-    date: "Jun 12",
-    day: "Thursday",
-    title: "BINGO Night",
-    venue: "J Under the Dome",
-    time: "7:00 pm – 9:00 pm",
-    tickets: "https://venmo.com/HartfordGuardiansInc",
-  },
-  {
-    date: "Jun 26",
-    day: "Thursday",
-    title: "Dueling Pianos",
-    venue: "J Under the Dome",
-    time: "7:00 pm – 10:00 pm",
-    tickets: "https://buytickets.at/junderthedome/2205438",
-  },
-];
+const { shortDateParts, timeRange } = fmt;
 
-const TESTIMONIALS = [
-  {
-    quote:
-      "It was a pleasure meeting you. You are so nice. We had a fantastic time last night! The entire staff was wonderful, and the service was truly impeccable.",
-    author: "Amy J.",
-  },
-  {
-    quote:
-      "Thank you so much Kris! Everyone had a great time and I definitely see us going back.",
-    author: "Melissa L.",
-  },
-];
+export const revalidate = 60;
 
-export default function Home() {
+export default async function Home() {
+  const [settings, hours, upcoming] = await Promise.all([content.getSettings(), content.getHours(), content.getUpcomingEvents()]);
+  const img = settings.images;
+  const site = {
+    ...settings,
+    heroImage: img.heroImage,
+    jbarImage: img.jbarImage,
+    domeImage: img.domeImage,
+    cateringImage: img.cateringImage,
+    foodImages: settings.imageLists.foodImages ?? [],
+    hours,
+  };
+  const UPCOMING_EVENTS = upcoming.slice(0, 3);
+  const TESTIMONIALS = site.testimonials;
   return (
     <>
       {/* ── HERO ── */}
@@ -50,7 +28,7 @@ export default function Home() {
         {/* background */}
         <div className="absolute inset-0">
           <Image
-            src="https://jbaratcolt.com/wp-content/uploads/2025/09/0373.jpg"
+            src={site.heroImage}
             alt="J Bar at Colt exterior — Hartford's historic Colt Complex"
             fill
             className="object-cover object-center"
@@ -125,7 +103,7 @@ export default function Home() {
           <div className="group relative overflow-hidden border border-[#2E2820] hover:border-[#C8973A]/40 transition-colors">
             <div className="aspect-[4/3] relative overflow-hidden">
               <Image
-                src="https://jbaratcolt.com/wp-content/uploads/2025/09/0049.jpg"
+                src={site.jbarImage}
                 alt="J Bar interior"
                 fill
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -161,7 +139,7 @@ export default function Home() {
                 </div>
                 <div className="flex gap-3 items-start text-[#8A7E72]">
                   <Clock size={14} className="mt-0.5 shrink-0 text-[#C8973A]" />
-                  <span>Tue – Fri 11am – 9pm · Sat 3 – 9pm</span>
+                  <span>{site.hours.jbar.summary}</span>
                 </div>
               </div>
               <Link
@@ -177,7 +155,7 @@ export default function Home() {
           <div className="group relative overflow-hidden border border-[#2E2820] hover:border-[#2A5480]/60 transition-colors">
             <div className="aspect-[4/3] relative overflow-hidden">
               <Image
-                src="https://jbaratcolt.com/wp-content/uploads/2025/09/0253.jpg"
+                src={site.domeImage}
                 alt="J Under the Dome event venue"
                 fill
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -214,7 +192,7 @@ export default function Home() {
                 </div>
                 <div className="flex gap-3 items-start text-[#8A7E72]">
                   <Clock size={14} className="mt-0.5 shrink-0 text-[#2A5480]" />
-                  <span>Event-based hours · Free parking</span>
+                  <span>{site.hours.dome.summary}</span>
                 </div>
               </div>
               <Link
@@ -252,17 +230,40 @@ export default function Home() {
           </div>
 
           <div className="divide-y divide-[#2E2820]">
+            {UPCOMING_EVENTS.length === 0 && (
+              <div className="py-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
+                <div className="flex-1">
+                  <h3
+                    className="text-lg text-[#F5F0E8]"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    New events are posted here soon.
+                  </h3>
+                  <p className="text-sm text-[#8A7E72]">
+                    Dueling pianos, community nights and more under the Colt Dome. Follow along for the next date.
+                  </p>
+                </div>
+                <a
+                  href={site.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 px-5 py-2 border border-[#C8973A]/40 text-[#C8973A] text-xs tracking-[0.15em] uppercase hover:bg-[#C8973A] hover:text-[#0A0908] transition-all"
+                >
+                  Follow on Instagram
+                </a>
+              </div>
+            )}
             {UPCOMING_EVENTS.map((ev) => (
               <div
-                key={ev.title + ev.date}
+                key={ev.title + ev.startsAt}
                 className="py-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 group"
               >
                 <div className="w-16 shrink-0 text-center">
                   <p className="text-xl font-light text-[#C8973A]" style={{ fontFamily: "var(--font-display)" }}>
-                    {ev.date.split(" ")[1]}
+                    {shortDateParts(ev.startsAt)[1]}
                   </p>
                   <p className="text-[10px] tracking-widest uppercase text-[#8A7E72]">
-                    {ev.date.split(" ")[0]}
+                    {shortDateParts(ev.startsAt)[0]}
                   </p>
                 </div>
                 <div className="h-px w-8 sm:w-px sm:h-8 bg-[#2E2820] shrink-0" />
@@ -274,17 +275,26 @@ export default function Home() {
                     {ev.title}
                   </h3>
                   <p className="text-sm text-[#8A7E72]">
-                    {ev.venue} · {ev.time}
+                    {ev.venue} · {timeRange(ev.startsAt, ev.endsAt)}
                   </p>
                 </div>
-                <a
-                  href={ev.tickets}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 px-5 py-2 border border-[#C8973A]/40 text-[#C8973A] text-xs tracking-[0.15em] uppercase hover:bg-[#C8973A] hover:text-[#0A0908] transition-all"
-                >
-                  Get Tickets
-                </a>
+                {ev.ticketUrl ? (
+                  <a
+                    href={ev.ticketUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 px-5 py-2 border border-[#C8973A]/40 text-[#C8973A] text-xs tracking-[0.15em] uppercase hover:bg-[#C8973A] hover:text-[#0A0908] transition-all"
+                  >
+                    Get Tickets
+                  </a>
+                ) : (
+                  <Link
+                    href="/events"
+                    className="shrink-0 px-5 py-2 border border-[#C8973A]/40 text-[#C8973A] text-xs tracking-[0.15em] uppercase hover:bg-[#C8973A] hover:text-[#0A0908] transition-all"
+                  >
+                    Details
+                  </Link>
+                )}
               </div>
             ))}
           </div>
@@ -330,15 +340,10 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            {[
-              { src: "0134.jpg", alt: "Plated fish dish" },
-              { src: "0334.jpg", alt: "Craft cocktail" },
-              { src: "0169.jpg", alt: "Fresh appetizer" },
-              { src: "0008.jpg", alt: "Pasta dish" },
-            ].map(({ src, alt }) => (
+            {site.foodImages.map(({ src, alt }) => (
               <div key={src} className="aspect-square relative overflow-hidden">
                 <Image
-                  src={`https://jbaratcolt.com/wp-content/uploads/2025/09/${src}`}
+                  src={src}
                   alt={alt}
                   fill
                   className="object-cover hover:scale-105 transition-transform duration-500"
@@ -380,7 +385,7 @@ export default function Home() {
       <section className="relative py-32 overflow-hidden">
         <div className="absolute inset-0">
           <Image
-            src="https://jbaratcolt.com/wp-content/uploads/2025/09/0173.jpg"
+            src={site.cateringImage}
             alt="Event space at J Under the Dome"
             fill
             className="object-cover object-center"
@@ -412,7 +417,7 @@ export default function Home() {
               <ArrowRight size={14} />
             </Link>
             <a
-              href="mailto:Kris@JBaratColt.com"
+              href={`mailto:${site.contactEmail}`}
               className="inline-flex items-center gap-2 px-8 py-4 border border-[#F5F0E8]/30 text-[#F5F0E8] text-xs font-semibold tracking-[0.15em] uppercase hover:border-[#C8973A] hover:text-[#C8973A] transition-colors"
             >
               Email Us

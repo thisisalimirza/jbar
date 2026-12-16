@@ -9,11 +9,17 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@brask/site-editor": "github:thisisalimirza/brask-site-editor#v0.1.0",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/vision": "^6.28.2",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.17.0",
     "next": "16.2.7",
+    "next-sanity": "^13.5.2",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "sanity": "^6.28.2",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

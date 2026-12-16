@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapPin, Clock, Mail } from "lucide-react";
+import { content } from "@/content/site";
 
 function FacebookIcon() {
   return (
@@ -17,7 +18,9 @@ function InstagramIcon() {
   );
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const [settings, hours] = await Promise.all([content.getSettings(), content.getHours()]);
+  const site = { ...settings, hours };
   return (
     <footer className="bg-[#111009] border-t border-[#2E2820]">
       {/* Main footer */}
@@ -39,7 +42,7 @@ export default function Footer() {
           </p>
           <div className="flex gap-4 mt-6">
             <a
-              href="https://www.facebook.com/JRestaurantBar/"
+              href={site.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
@@ -48,7 +51,7 @@ export default function Footer() {
               <FacebookIcon />
             </a>
             <a
-              href="https://www.instagram.com/jrestaurantbar"
+              href={site.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -75,9 +78,9 @@ export default function Footer() {
             <div className="flex gap-3">
               <Clock size={15} className="mt-0.5 shrink-0 text-[#C8973A]" />
               <div>
-                <p>Tue – Fri · 11am – 9pm</p>
-                <p>Saturday · 3pm – 9pm</p>
-                <p>Sun – Mon · Closed</p>
+                {site.hours.jbar.lines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
               </div>
             </div>
           </div>
@@ -98,17 +101,21 @@ export default function Footer() {
             </div>
             <div className="flex gap-3">
               <Clock size={15} className="mt-0.5 shrink-0 text-[#C8973A]" />
-              <p>Event-based hours</p>
+              <div>
+                {site.hours.dome.lines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="space-y-2">
             <a
-              href="mailto:Kris@JBaratColt.com"
+              href={`mailto:${site.contactEmail}`}
               className="flex items-center gap-2 text-sm text-[#8A7E72] hover:text-[#C8973A] transition-colors"
             >
               <Mail size={14} />
-              Kris@JBaratColt.com
+              {site.contactEmail}
             </a>
           </div>
         </div>

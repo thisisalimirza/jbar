@@ -4,28 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
-const PHOTOS = [
-  { src: "0373.jpg", alt: "J Bar at Colt exterior — Hartford's historic Colt Complex", category: "venue" },
-  { src: "0082.jpg", alt: "J Bar interior dining room", category: "venue" },
-  { src: "0202.jpg", alt: "Our culinary team at work", category: "team" },
-  { src: "0134.jpg", alt: "Beautifully plated fish dish", category: "food" },
-  { src: "0169.jpg", alt: "Fresh appetizer plating", category: "food" },
-  { src: "0334.jpg", alt: "Craft cocktail", category: "drinks" },
-  { src: "0300.jpg", alt: "Guests enjoying the event space", category: "events" },
-  { src: "0253.jpg", alt: "Live event at J Under the Dome", category: "events" },
-  { src: "0173.jpg", alt: "Event atmosphere with crowd", category: "events" },
-  { src: "0243.jpg", alt: "Food presentation", category: "food" },
-  { src: "0234.jpg", alt: "Interior bar area", category: "venue" },
-  { src: "0208.jpg", alt: "Guests at a J Bar event", category: "events" },
-  { src: "0195.jpg", alt: "Signature cocktail", category: "drinks" },
-  { src: "0180.jpg", alt: "Elegant food plating", category: "food" },
-  { src: "0136.jpg", alt: "The Colt Building dome exterior", category: "venue" },
-  { src: "0089.jpg", alt: "Concert night under the dome", category: "events" },
-  { src: "0070.jpg", alt: "Dueling Pianos performance", category: "events" },
-  { src: "0049.jpg", alt: "J Bar dining and bar area", category: "venue" },
-  { src: "0043.jpg", alt: "Private room setup", category: "venue" },
-  { src: "0008.jpg", alt: "Shrimp pasta dish", category: "food" },
-];
+import type { PhotoView } from "@brask/site-editor";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -36,7 +15,7 @@ const FILTERS = [
   { id: "team", label: "Team" },
 ];
 
-export default function GalleryPage() {
+export default function GalleryView({ photos: PHOTOS }: { photos: PhotoView[] }) {
   const [filter, setFilter] = useState("all");
   const [lightbox, setLightbox] = useState<number | null>(null);
 
@@ -98,7 +77,7 @@ export default function GalleryPage() {
               className="aspect-square relative overflow-hidden group focus:outline-none focus:ring-2 focus:ring-[#C8973A]"
             >
               <Image
-                src={`https://jbaratcolt.com/wp-content/uploads/2025/09/${photo.src}`}
+                src={photo.src}
                 alt={photo.alt}
                 fill
                 className="object-cover group-hover:scale-110 transition-transform duration-500"
@@ -128,7 +107,7 @@ export default function GalleryPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <Image
-              src={`https://jbaratcolt.com/wp-content/uploads/2025/09/${filtered[lightbox].src}`}
+              src={filtered[lightbox].src}
               alt={filtered[lightbox].alt}
               width={1200}
               height={800}
