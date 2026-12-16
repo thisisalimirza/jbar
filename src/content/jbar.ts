@@ -140,7 +140,7 @@ export async function getGallery(): Promise<GalleryPhoto[]> {
   const known = new Map(FALLBACK_GALLERY.map((p) => [p.src, p]));
   // Media library titles/alt for photos we haven't categorised.
   const media = await wpMedia(JBAR_WP, { mimeType: "image" }, opts);
-  return urls
+  const photos = urls
     .filter((u) => /^https:\/\/jbaratcolt\.com\/wp-content\/uploads\//.test(u.replace(/^http:/, "https:")))
     .map((u) => {
       const url = u.replace(/^http:/, "https:");
@@ -151,6 +151,13 @@ export async function getGallery(): Promise<GalleryPhoto[]> {
       const alt = m?.alt_text?.trim() || `J Bar at Colt photo`;
       return { src: url, alt, category: "venue" };
     });
+  // Photos already on the redesigned site keep the site's curated order (WP's gallery order
+  // differs by one swap); photos newly added in WP follow, in WP order.
+  const rank = new Map(FALLBACK_GALLERY.map((p, i) => [p.src, i]));
+  const fileOf = (u: string) => decodeURIComponent(u.split("/").pop() ?? "");
+  const knownPhotos = photos.filter((p) => rank.has(fileOf(p.src))).sort((a, b) => rank.get(fileOf(a.src))! - rank.get(fileOf(b.src))!);
+  const newPhotos = photos.filter((p) => !rank.has(fileOf(p.src)));
+  return [...knownPhotos, ...newPhotos];
 }
 
 export type MenuContent = {
