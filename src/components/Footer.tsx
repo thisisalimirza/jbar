@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getHours } from "@/content/jbar";
 import { MapPin, Clock, Mail } from "lucide-react";
 
 function FacebookIcon() {
@@ -17,7 +18,8 @@ function InstagramIcon() {
   );
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const hours = await getHours();
   return (
     <footer className="bg-[#111009] border-t border-[#2E2820]">
       {/* Main footer */}
@@ -75,9 +77,9 @@ export default function Footer() {
             <div className="flex gap-3">
               <Clock size={15} className="mt-0.5 shrink-0 text-[#C8973A]" />
               <div>
-                <p>Tue – Fri · 11am – 9pm</p>
-                <p>Saturday · 3pm – 9pm</p>
-                <p>Sun – Mon · Closed</p>
+                {hours.footerLines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
               </div>
             </div>
           </div>
@@ -98,7 +100,7 @@ export default function Footer() {
             </div>
             <div className="flex gap-3">
               <Clock size={15} className="mt-0.5 shrink-0 text-[#C8973A]" />
-              <p>Event-based hours</p>
+              <p>{hours.dome}</p>
             </div>
           </div>
 

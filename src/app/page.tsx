@@ -1,33 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getEvents, getHours } from "@/content/jbar";
 import { ArrowRight, MapPin, Clock, ChevronRight, Star } from "lucide-react";
-
-const UPCOMING_EVENTS = [
-  {
-    date: "Jun 5",
-    day: "Thursday",
-    title: "Dueling Pianos",
-    venue: "J Under the Dome",
-    time: "7:00 pm – 10:00 pm",
-    tickets: "https://buytickets.at/junderthedome/2183736",
-  },
-  {
-    date: "Jun 12",
-    day: "Thursday",
-    title: "BINGO Night",
-    venue: "J Under the Dome",
-    time: "7:00 pm – 9:00 pm",
-    tickets: "https://venmo.com/HartfordGuardiansInc",
-  },
-  {
-    date: "Jun 26",
-    day: "Thursday",
-    title: "Dueling Pianos",
-    venue: "J Under the Dome",
-    time: "7:00 pm – 10:00 pm",
-    tickets: "https://buytickets.at/junderthedome/2205438",
-  },
-];
 
 const TESTIMONIALS = [
   {
@@ -42,7 +16,10 @@ const TESTIMONIALS = [
   },
 ];
 
-export default function Home() {
+export const revalidate = 600;
+
+export default async function Home() {
+  const [{ home: UPCOMING_EVENTS }, hours] = await Promise.all([getEvents(), getHours()]);
   return (
     <>
       {/* ── HERO ── */}
@@ -161,7 +138,7 @@ export default function Home() {
                 </div>
                 <div className="flex gap-3 items-start text-[#8A7E72]">
                   <Clock size={14} className="mt-0.5 shrink-0 text-[#C8973A]" />
-                  <span>Tue – Fri 11am – 9pm · Sat 3 – 9pm</span>
+                  <span>{hours.homeLine}</span>
                 </div>
               </div>
               <Link
@@ -214,7 +191,7 @@ export default function Home() {
                 </div>
                 <div className="flex gap-3 items-start text-[#8A7E72]">
                   <Clock size={14} className="mt-0.5 shrink-0 text-[#2A5480]" />
-                  <span>Event-based hours · Free parking</span>
+                  <span>{hours.dome} · Free parking</span>
                 </div>
               </div>
               <Link
@@ -274,9 +251,10 @@ export default function Home() {
                     {ev.title}
                   </h3>
                   <p className="text-sm text-[#8A7E72]">
-                    {ev.venue} · {ev.time}
+                    {ev.venue}{ev.time ? ` · ${ev.time}` : ""}
                   </p>
                 </div>
+                {ev.tickets && (
                 <a
                   href={ev.tickets}
                   target="_blank"
@@ -285,6 +263,7 @@ export default function Home() {
                 >
                   Get Tickets
                 </a>
+                )}
               </div>
             ))}
           </div>
